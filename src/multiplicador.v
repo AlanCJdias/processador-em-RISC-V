@@ -68,7 +68,7 @@ always @(*) begin
         3'b100:begin //aqui é com o sinal
 
             if (rd2 == 32'd0) begin
-                resultado = -32'd1;//retor
+                resultado = -32'd1;
             end else if (rds2 == -32'd1 && rds1 == 32'b10000000000000000000000000000000) begin //aqui vai começar o overflow.
                 resultado = 32'b10000000000000000000000000000000;
             end else begin

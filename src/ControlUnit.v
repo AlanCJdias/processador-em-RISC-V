@@ -32,6 +32,8 @@ module UnitControl(
 
 );
 
+//vou ter que alterar o immSrc.
+
 //variáveis para serem ligadas depois:
 
 wire [1:0] j;
