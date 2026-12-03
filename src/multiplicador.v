@@ -25,6 +25,17 @@ wire signed [31:0] rds2 = rd2;
 //aqui tem que ser reg, animal.
 reg [63:0] auxiliar; 
 
+
+
+wire [63:0] ext1_s = {{32{rd1[31]}}, rd1}; // rs1 estendido COM sinal
+wire [63:0] ext2_s = {{32{rd2[31]}}, rd2}; // rs2 estendido COM sinal
+wire [63:0] ext1_u = {32'b0, rd1};         // rs1 estendido SEM sinal
+wire [63:0] ext2_u = {32'b0, rd2};         // rs2 estendido SEM sinal
+
+wire [63:0] p_ss = ext1_s * ext2_s; // signed   * signed   -> MULH
+wire [63:0] p_su = ext1_s * ext2_u; // signed   * unsigned -> MULHSU
+wire [63:0] p_uu = ext1_u * ext2_u; // unsigned * unsigned -> MULHU
+
 //só fazer um case.
 
 always @(*) begin
@@ -37,16 +48,17 @@ always @(*) begin
         //não mexe, estão funcionando de forma perfeita.
 
         3'b000: resultado = rd1 * rd2; //daqui para baixo é só baixaria.
-        3'b001:begin//aqui é quando eu quero salvar o sinal dos dois.
-            auxiliar = rds1 * rd2;
+
+        3'b001:begin
+            auxiliar = p_ss;  
             resultado = auxiliar[63:32];
         end
         3'b010:begin
-            auxiliar = rds1 * rd2;
+            auxiliar = p_su; 
             resultado = auxiliar[63:32];
         end
         3'b011:begin
-            auxiliar = rd1 * rds2;
+            auxiliar = p_uu;  
             resultado = auxiliar[63:32];
         end
 
@@ -79,7 +91,7 @@ always @(*) begin
             if (rd2 == 32'b0) begin
                 resultado = rd1;
             end else if(rds2 == -32'd1 && rds1 == 32'b10000000000000000000000000000000) begin //aqui causa overflow;
-                resultado = 32'b10000000000000000000000000000000;
+                resultado = 32'd0; 
             end else begin
                 resultado = rds1 % rds2;
             end
